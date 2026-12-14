@@ -3,170 +3,233 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#23201C">
+<meta name="theme-color" content="#F4EEE3">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="房租看板">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2323201C'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' fill='%23D4B26A' text-anchor='middle'%3E%C2%A5%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23F4EEE3'/%3E%3Crect x='14' y='14' width='36' height='36' rx='3' fill='none' stroke='%23B23B2A' stroke-width='3'/%3E%3Ctext x='32' y='42' font-family='Songti SC,STSong,serif' font-size='22' font-weight='700' fill='%23B23B2A' text-anchor='middle'%3E%E7%A7%9F%3C/text%3E%3C/svg%3E">
 <title>房租看板</title>
 <style>
+  /* ==================================================================
+     设计：一本收租簿。
+     宣纸底 + 墨字 + 发丝线，不用圆角卡片和阴影。
+     只有两种颜色，各管一件事：朱红 = 该收了 / 逾期；松绿印章 = 已收。
+     给妈妈用：正文 17px，按钮 56px 高，一屏只突出「现在该干什么」。
+     ================================================================== */
   :root{
-    --paper:#F7F4EF; --card:#FFFFFF; --dark:#23201C;
-    --gold:#B8893C; --goldl:#D4B26A;
-    --ink:#14110E; --ink2:#5A5148; --ink3:#948B81;
-    --line:#E7E0D6;
-    --red:#C0453A; --green:#4F8060; --gray:#A79E95;
-    --t-red:#FBEEEC; --t-gold:#FBF3E4; --t-gray:#F1EDE7; --t-green:#E9F2EB;
+    --paper:#F4EEE3; --paper-hi:#FBF8F1;
+    --ink:#1D1915; --ink2:#4B433A; --ink3:#73685C;
+    --line:#D6CAB6; --line2:#E5DCCD;
+    --zhu:#B23B2A; --zhu-bg:#F5E3DA;
+    --song:#3B6A4E; --song-bg:#E1EBE2;
+    --sans:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",sans-serif;
+    --cn-serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",serif;
+    --num:"Bodoni 72","Didot","Noto Serif","Georgia",serif;
+    --safe-t:env(safe-area-inset-top,0px);
     --safe-b:env(safe-area-inset-bottom,0px);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{background:var(--paper)}
   body{
-    margin:0;max-width:560px;margin:0 auto;background:var(--paper);color:var(--ink);
-    font:400 15px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB",sans-serif;
-    -webkit-font-smoothing:antialiased;
-    padding:18px 18px calc(28px + var(--safe-b));
+    margin:0 auto;max-width:520px;background:var(--paper);color:var(--ink);
+    font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;
+    padding:calc(var(--safe-t) + 14px) 20px calc(36px + var(--safe-b));
     overscroll-behavior-y:none;
   }
-  /* 衬线数字，和工资单同一家 */
-  .serif{font-family:"Bodoni 72",Didot,Georgia,"Times New Roman",serif;font-weight:400}
-
-  /* ---------- 顶部深色块 ---------- */
-  .hero{background:var(--dark);border-radius:20px;padding:22px 24px 18px;color:#B6ACA0;
-        box-shadow:0 5px 20px rgba(60,48,36,.10)}
-  .herotop{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .hero .date{font-size:13px;color:#8E857A}
-  .hero .swap{
-    font-size:12px;color:var(--goldl);text-decoration:none;white-space:nowrap;
-    border:1px solid #4B4239;border-radius:999px;padding:5px 12px;letter-spacing:.02em
+  ::selection{background:var(--zhu-bg)}
+  /* 宣纸颗粒：SVG 湍流，内联 */
+  body::after{
+    content:"";position:fixed;inset:0;z-index:90;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size:160px;opacity:.05;mix-blend-mode:multiply;
   }
-  .hero .swap:active{opacity:.6}
-  .hero .lab{font-size:14px;margin-top:16px}
-  .hero .big{font-size:44px;line-height:1.1;color:var(--goldl);margin:4px 0 14px;
-             letter-spacing:-.01em;word-break:break-all}
-  .bar{height:6px;border-radius:3px;background:#3B352E;overflow:hidden}
-  .bar i{display:block;height:100%;border-radius:3px;background:var(--goldl)}
-  .hero .sub{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;margin-top:11px}
-  .hero .nextrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
-                 border-top:1px solid #38322C;margin-top:14px;padding-top:14px;font-size:13.5px}
-  .hero .nextrow b{font-size:15px;color:var(--goldl);font-weight:600}
+  .num{font-family:var(--num);font-weight:400;font-variant-numeric:lining-nums;letter-spacing:-.01em}
+  .zhu{color:var(--zhu)} .song{color:var(--song)}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+  a{color:inherit}
 
-  /* ---------- 标签 ---------- */
-  nav{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;
-      border-bottom:1px solid var(--line);margin:20px 0 0}
+  /* ---------- 刊头 ---------- */
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;
+       font-size:14px;color:var(--ink3);min-height:36px}
+  .swap{font-size:14px;color:var(--ink2);text-decoration:none;padding:8px 0 8px 12px}
+  .mast{display:flex;align-items:baseline;justify-content:space-between;margin-top:4px;
+        padding-bottom:12px;border-bottom:2px solid var(--ink);position:relative}
+  .mast::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:1px;background:var(--ink)}
+  .mast h1{font:700 32px/1.15 var(--cn-serif);letter-spacing:.12em;margin:0}
+  .mast .yr{font-size:14px;color:var(--ink3)}
+
+  /* ---------- 主角：现在该干什么 ---------- */
+  .focus{padding:26px 0 24px;border-bottom:1px solid var(--line)}
+  .eyebrow{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;letter-spacing:.08em}
+  .eyebrow i{width:8px;height:8px;border-radius:50%;background:currentColor}
+  .focus.due .eyebrow{color:var(--zhu)}
+  .focus.calm .eyebrow{color:var(--ink3)}
+  .focus.soon .eyebrow{color:var(--zhu)}
+  .fname{font-size:24px;font-weight:600;margin-top:10px;letter-spacing:.02em}
+  .fmoney{font-size:56px;line-height:1.05;margin:6px 0 8px}
+  .fmeta{font-size:16px;color:var(--ink2)}
+  .fmeta b{font-weight:600}
+  .fdate{font:700 22px/1.2 var(--cn-serif);margin-top:12px;letter-spacing:.04em}
+  .fdate .num{font-size:60px;font-weight:400;letter-spacing:0;margin:0 2px}
+  .fmore{font-size:14px;color:var(--ink3);margin-top:14px;text-align:center}
+
+  /* ---------- 按钮 ---------- */
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;
+       margin-top:18px;border-radius:4px;background:var(--ink);color:var(--paper-hi);
+       font-size:18px;font-weight:600;letter-spacing:.12em;transition:transform .12s,opacity .12s}
+  .btn:active{transform:scale(.985);opacity:.85}
+  .btn.line{background:transparent;color:var(--ink);border:1px solid var(--ink2);font-weight:500;letter-spacing:.04em}
+  .btn.ghost{background:transparent;color:var(--ink2);border:1px solid var(--line);font-weight:400;letter-spacing:.02em;font-size:16px}
+  .btn.danger{background:transparent;color:var(--zhu);border:1px solid var(--line);font-weight:400;letter-spacing:.02em;font-size:16px}
+  .btn svg{flex:none}
+  .btn+.btn{margin-top:10px}
+
+  /* ---------- 全年进度：账簿里的一行 ---------- */
+  .year{padding:18px 0 20px;border-bottom:1px solid var(--line)}
+  .yl{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .yl .k{font-size:15px;color:var(--ink2)}
+  .yl .v{font-size:30px}
+  .track{height:3px;background:var(--line2);margin:10px 0 8px;position:relative}
+  .track i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+  .ys{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--ink3)}
+
+  /* ---------- 筛选 ---------- */
+  nav{display:flex;gap:24px;overflow-x:auto;scrollbar-width:none;margin-top:6px}
   nav::-webkit-scrollbar{display:none}
-  .tab{white-space:nowrap;font-size:15px;color:var(--ink3);padding:11px 0;cursor:pointer;
-       position:relative;-webkit-user-select:none;user-select:none}
+  .tab{white-space:nowrap;font-size:16px;color:var(--ink3);padding:14px 0 10px;position:relative}
   .tab.on{color:var(--ink);font-weight:600}
-  .tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--gold)}
+  .tab.on::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;background:var(--ink)}
 
   /* ---------- 分组标题 ---------- */
-  .sec{font-size:13px;color:var(--ink3);margin:20px 2px 10px}
+  .sec{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink3);
+       letter-spacing:.06em;margin:22px 0 2px}
+  .sec::after{content:"";flex:1;height:1px;background:var(--line)}
+  .sec b{font-weight:600;color:var(--ink2)}
+  .sec.zhu b{color:var(--zhu)}
 
-  /* ---------- 卡片 ---------- */
-  .card{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:14px;
-        padding:16px 14px 16px 16px;margin-bottom:9px;
-        box-shadow:0 4px 16px rgba(60,48,36,.07);cursor:pointer}
-  .card.done{opacity:.62}
-  .badge{flex:none;width:52px;height:52px;border-radius:14px;display:flex;flex-direction:column;
-         align-items:center;justify-content:center;line-height:1.1}
-  .badge .m{font-size:10.5px;font-weight:500}
-  .badge .d{font-size:21px;font-weight:600}
-  .b-red{background:var(--t-red);color:var(--red)}
-  .b-gold{background:var(--t-gold);color:var(--gold)}
-  .b-gray{background:var(--t-gray);color:var(--gray)}
-  .b-green{background:var(--t-green);color:var(--green)}
+  /* ---------- 账簿行 ---------- */
+  .row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line2);cursor:pointer}
+  .row:active{background:rgba(29,25,21,.03)}
+  .cal{flex:none;width:58px;text-align:center;border-right:1px solid var(--line);padding-right:10px;line-height:1.1}
+  .cal .cm{display:block;font-size:12px;color:var(--ink3);letter-spacing:.04em;white-space:nowrap}
+  .cal .cd{display:block;font-size:28px;margin-top:2px;white-space:nowrap;letter-spacing:-.02em}
+  .r-due .cal .cd,.r-due .cal .cm{color:var(--zhu)}
   .mid{flex:1;min-width:0}
-  .mid .n{font-size:17px;font-weight:600;letter-spacing:-.01em}
-  .mid .s{font-size:12.5px;color:var(--ink3);margin-top:3px;line-height:1.45}
-  .amt{flex:none;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
-  .amt.red{color:var(--red)}
-  .amt.dim{color:var(--ink3)}
-  .tick{flex:none;width:38px;height:38px;border-radius:50%;border:2.5px solid #DBD3C8;
-        display:flex;align-items:center;justify-content:center;margin-left:2px}
-  .tick.on{background:var(--green);border-color:var(--green)}
-  .tick svg{display:none} .tick.on svg{display:block}
+  .mid .n{font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mid .s{font-size:14px;color:var(--ink3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .amt{flex:none;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+  .r-done .n,.r-done .amt{color:var(--ink3);font-weight:500}
+  .r-soon .amt{color:var(--ink2);font-weight:500}
 
-  /* ---------- 空状态 ---------- */
-  .calm{display:flex;align-items:center;gap:14px;background:#EFF4F0;border-radius:14px;
-        padding:16px 18px;margin-top:20px}
-  .calm .ring{flex:none;width:42px;height:42px;border-radius:50%;background:var(--green);
-              display:flex;align-items:center;justify-content:center}
-  .calm .t{font-size:16px;font-weight:600;color:#2F5A40}
-  .calm .s{font-size:12.5px;color:#5C7A67;margin-top:2px}
-  .calm.soon{background:var(--t-gold)}
-  .calm.soon .ring{background:var(--gold)}
-  .calm.soon .t{color:#7A5A21}
-  .calm.soon .s{color:#8A7247}
+  /* 右边那一格：没收是空圈，收了盖一个松绿的「已收」章 */
+  .tick{flex:none;width:48px;height:48px;display:flex;align-items:center;justify-content:center;margin-right:-4px}
+  .tick .ring{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink3)}
+  .r-due .tick .ring{border-color:var(--zhu)}
+  .seal{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;
+        border:2px solid var(--song);border-radius:4px;color:var(--song);
+        font:700 13px/1.05 var(--cn-serif);letter-spacing:.05em;text-align:center;
+        transform:rotate(-8deg);background:rgba(225,235,226,.55)}
+  .tick-gap{flex:none;width:48px;margin-right:-4px}
+  .fresh .seal{animation:stamp .5s cubic-bezier(.2,.9,.3,1.2) both}
+  @keyframes stamp{
+    0%{transform:rotate(-8deg) scale(1.9);opacity:0}
+    55%{transform:rotate(-8deg) scale(.92);opacity:1}
+    100%{transform:rotate(-8deg) scale(1)}
+  }
+
+  .foot{font-size:14px;color:var(--ink3);text-align:center;margin-top:28px;line-height:2}
+  .foot a{color:var(--ink2);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
 
   /* ---------- 详情 ---------- */
-  .back{display:inline-block;font-size:15px;color:var(--ink3);padding:6px 0 14px;cursor:pointer}
-  h1{font-size:26px;font-weight:600;letter-spacing:-.02em;margin:0}
-  .lede{font-size:13px;color:var(--ink3);margin:5px 0 18px}
-  .panel{background:var(--card);border-radius:16px;padding:20px;margin-bottom:14px;
-         box-shadow:0 4px 16px rgba(60,48,36,.07)}
-  .panel .cap{font-size:13px;color:var(--ink3)}
-  .panel .money{font-size:38px;margin:2px 0 4px;letter-spacing:-.01em}
-  .chip{float:right;font-size:12.5px;font-weight:500;padding:6px 12px;border-radius:7px}
-  .c-red{background:var(--t-red);color:var(--red)}
-  .c-gold{background:var(--t-gold);color:var(--gold)}
-  .c-gray{background:var(--t-gray);color:var(--gray)}
-  .c-green{background:var(--t-green);color:var(--green)}
-  .brk{font-size:12.5px;color:var(--ink3);margin-top:6px;line-height:1.7}
-  button{font:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
-  .btn{display:block;width:100%;padding:15px;border-radius:9px;background:var(--gold);
-       color:#FCFAF7;font-size:16px;font-weight:600;letter-spacing:.06em;margin-top:16px}
-  .btn.off{background:none;border:1px solid var(--line);color:var(--ink2);font-weight:400;letter-spacing:0}
-  .btn:active{opacity:.65}
+  .back{display:inline-flex;align-items:center;gap:6px;font-size:16px;color:var(--ink2);padding:8px 0 10px}
+  .dname{font:700 30px/1.25 var(--cn-serif);letter-spacing:.06em;margin:4px 0 0}
+  .lede{font-size:15px;color:var(--ink3);margin:6px 0 0;line-height:1.7}
 
-  .row{display:flex;align-items:center;gap:12px;padding:15px 0;border-top:1px solid var(--line)}
-  .row:first-child{border-top:0}
-  .row .k{font-size:12px;color:var(--ink3)}
-  .row .v{font-size:17px;font-weight:500;margin-top:2px;word-break:break-all}
-  .cp{flex:none;padding:9px 15px;border:1px solid var(--gold);border-radius:8px;
-      color:var(--gold);font-size:13px;font-weight:500}
-  .cp:active{background:var(--t-gold)}
-  .hist{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+  .last{display:flex;align-items:center;gap:14px;margin-top:18px;font-size:16px;color:var(--ink)}
+  .last .lt{font-size:14px;color:var(--ink3)}
+  .bill{position:relative;background:var(--paper-hi);border-top:2px solid var(--ink);
+        border-bottom:1px solid var(--line);padding:18px 18px 20px;margin:20px -4px 0}
+  .bh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .cap{font-size:15px;color:var(--ink2)}
+  .tag{font-size:14px;font-weight:600;padding:3px 10px;border-radius:3px}
+  .t-zhu{color:var(--zhu);background:var(--zhu-bg)}
+  .t-song{color:var(--song);background:var(--song-bg)}
+  .t-gray{color:var(--ink2);background:var(--line2)}
+  .money{font-size:50px;line-height:1.1;margin:8px 0 14px}
+  .kv{margin:0;border-top:1px solid var(--line2)}
+  .kv>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line2);font-size:16px}
+  .kv dt{color:var(--ink3)} .kv dd{margin:0;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .note{font-size:14px;color:var(--ink2);margin-top:12px;padding-left:10px;border-left:2px solid var(--zhu);line-height:1.6}
+  .bill .bigseal{position:absolute;right:20px;top:58px;width:84px;height:84px;font-size:24px;
+                 border-width:3px;border-radius:6px;transform:rotate(-12deg);background:rgba(225,235,226,.4)}
+  .bill .bigseal.fresh{animation:stampBig .55s cubic-bezier(.2,.9,.3,1.2) both}
+  @keyframes stampBig{0%{transform:rotate(-12deg) scale(2);opacity:0}55%{transform:rotate(-12deg) scale(.93);opacity:1}100%{transform:rotate(-12deg) scale(1)}}
+
+  .sub-h{font-size:14px;color:var(--ink3);letter-spacing:.06em;margin:30px 0 4px;display:flex;align-items:center;gap:10px}
+  .sub-h::after{content:"";flex:1;height:1px;background:var(--line)}
+  .info{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line2)}
+  .info .k{font-size:13px;color:var(--ink3)}
+  .info .v{font-size:17px;font-weight:500;word-break:break-all}
+  .cp{flex:none;min-height:40px;padding:0 16px;border:1px solid var(--ink2);border-radius:4px;font-size:15px;color:var(--ink)}
+  .cp:active{background:var(--line2)}
+  .empty{font-size:15px;color:var(--ink3);padding:12px 0}
+  .empty a{color:var(--ink);text-underline-offset:4px}
+
+  /* 一年的收租记录：一格一期，收了盖章，漏了打朱红叉 */
+  .hist{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:14px 0 6px}
   .hist::-webkit-scrollbar{display:none}
-  .hist>div{flex:none;text-align:center;min-width:58px;cursor:pointer}
-  .hist .hm{font-size:12px;color:var(--ink3)}
-  .hist .hd{width:34px;height:34px;border-radius:50%;margin:6px auto 0;border:2.5px solid #DBD3C8;
-            display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:13px}
-  .hist .hd.on{background:var(--green);border-color:var(--green)}
-  .hist .hd.miss{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
-  .hist .hn{font-size:11px;color:var(--ink3);margin-top:5px;height:14px}
+  .hist>button{flex:none;min-width:62px;text-align:center}
+  .hist .hm{font-size:14px;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .hist .hd{width:44px;height:44px;margin:8px auto 0;display:flex;align-items:center;justify-content:center}
+  .hist .hd .seal{width:40px;height:40px}
+  .hist .hd .ring{width:30px;height:30px;border-radius:50%;border:2px dashed var(--line)}
+  .hist .hd .miss{width:36px;height:36px;border-radius:50%;border:2px solid var(--zhu);color:var(--zhu);
+                  display:flex;align-items:center;justify-content:center;font:700 15px var(--cn-serif)}
+  .hist .hn{font-size:12px;color:var(--ink3);margin-top:6px;min-height:18px}
+  .hist .hn.zhu{color:var(--zhu)}
 
   /* ---------- 表单 ---------- */
-  .f{padding:12px 0;border-bottom:1px solid var(--line)}
-  .f label{display:block;font-size:12px;color:var(--ink3)}
-  .f input,.f select{width:100%;border:0;background:transparent;padding:4px 0 0;
-    font:600 17px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
-    color:var(--ink);min-height:32px;appearance:none;border-radius:0}
+  .f{padding:14px 0 10px;border-bottom:1px solid var(--line)}
+  .f label{display:block;font-size:14px;color:var(--ink3)}
+  .f input,.f select{width:100%;border:0;background:transparent;padding:4px 0 0;border-radius:0;
+    font:600 18px/1.4 var(--sans);color:var(--ink);min-height:36px;appearance:none;-webkit-appearance:none}
+  .f select{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2373685C' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 2px center/14px no-repeat;padding-right:24px}
   .f input:focus,.f select:focus{outline:none}
-  .f:focus-within{border-bottom-color:var(--gold)}
-  .f .tip{font-size:11.5px;color:var(--ink3);margin-top:4px;line-height:1.6}
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
-  .foot{font-size:12px;color:var(--ink3);text-align:center;margin-top:26px;line-height:1.9}
-  .foot a{color:var(--gold);text-decoration:none}
+  .f:focus-within{border-bottom-color:var(--ink)}
+  .f input::placeholder{color:#B5AA9B;font-weight:400}
+  .f .tip{font-size:13px;color:var(--ink3);margin-top:4px;line-height:1.6}
+  .bill .f{padding-top:16px;margin-top:4px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input[type=number]{-moz-appearance:textfield}
+  textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:4px;padding:11px;margin-top:12px;
+    font:400 12px/1.5 ui-monospace,Menlo,monospace;background:var(--paper-hi);color:var(--ink2);resize:vertical}
+  .para{font-size:15px;color:var(--ink2);line-height:1.7;margin:10px 0 0}
+  .block{padding:4px 0 22px;border-bottom:1px solid var(--line)}
+
   /* ---------- 出图浮层 ---------- */
-  .veil{position:fixed;inset:0;z-index:60;display:none;background:rgba(18,15,12,.9);
+  .veil{position:fixed;inset:0;z-index:95;display:none;background:rgba(24,20,16,.92);
         flex-direction:column;align-items:center;justify-content:center;gap:14px;
         padding:14px;padding-bottom:calc(14px + var(--safe-b))}
   .veil.on{display:flex}
-  .veil img{max-width:100%;max-height:76vh;border-radius:8px;
-            box-shadow:0 10px 40px rgba(0,0,0,.4);object-fit:contain}
-  .veil .tip{color:#CFC6BB;font-size:13px;text-align:center;line-height:1.8}
+  .veil img{max-width:100%;max-height:74vh;box-shadow:0 12px 40px rgba(0,0,0,.45);object-fit:contain;
+            -webkit-touch-callout:default}
+  .veil .tip{color:#D8CFC2;font-size:15px;text-align:center;line-height:1.8}
   .vacts{display:flex;gap:10px;width:100%;max-width:420px}
-  .vacts>*{flex:1;text-align:center;padding:14px 10px;border-radius:8px;font-size:15px;
-           text-decoration:none;font-weight:500}
-  .vacts .dl{background:var(--gold);color:#FCFAF7}
-  .vacts button{border:1px solid #6A6157;color:#CFC6BB;background:none}
+  .vacts>*{flex:1;display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:4px;
+           font-size:16px;text-decoration:none;font-weight:600}
+  .vacts .dl{background:var(--paper-hi);color:var(--ink)}
+  .vacts button{border:1px solid #7A7064;color:#E6DED2}
 
-  textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:9px;padding:11px;
-    font:400 12px/1.5 ui-monospace,Menlo,monospace;background:var(--card);color:var(--ink2);
-    resize:vertical}
+  @media (max-width:359px){
+    body{padding-left:16px;padding-right:16px}
+    .fmoney{font-size:46px} .money{font-size:42px}
+    .cal{width:52px;padding-right:8px} .cal .cd{font-size:24px}
+    .mid .n{font-size:17px} .amt{font-size:16px}
+  }
+  @media (prefers-reduced-motion:reduce){ .fresh .seal,.bill .bigseal.fresh{animation:none} }
 </style>
 </head>
 <body>
@@ -203,13 +266,16 @@ const LEAD     = { "0":"", "1m":"提前一个月", "7d":"提前一周" };
    填完只存在那台手机的 localStorage 里。
 
    paid 是 2026-08-28 那天的快照，只在全新设备第一次打开时用一次；
-   之后任何一次打勾都会把整份数据存进本机，出厂数据不再介入。      */
+   之后任何一次打勾都会把整份数据存进本机，出厂数据不再介入。
+
+   amt 记的是「那一期实际收了多少」。租金会变（会展城 2026-12 从 96000
+   降到 90000），不记的话改了租金，今年已收会把以前收的也按新价重算。 */
 const SEED = { v:1, units:[
   { id:"u1", name:"金融中心",   cycle:"q", dueMonth:11, dueDay:1,  lead:"1m", rent:21000, fee:546  },
   { id:"u2", name:"未来方舟",   cycle:"q", dueMonth:9,  dueDay:2,  lead:"1m", rent:25000, fee:840  },
   { id:"u3", name:"中天写字楼", cycle:"h", dueMonth:11, dueDay:1,  lead:"1m", rent:24000, fee:0, feeSelf:1 },
   { id:"u4", name:"碧桂园",     cycle:"q", dueMonth:9,  dueDay:6,  lead:"7d", rent:24789, fee:0, feeSelf:1 },
-  { id:"u5", name:"会展城",     cycle:"h", dueMonth:12, dueDay:1,  lead:"1m", rent:96000, fee:1534 },
+  { id:"u5", name:"会展城",     cycle:"h", dueMonth:12, dueDay:1,  lead:"1m", rent:90000, fee:1534 },
   { id:"u6", name:"紫林",       cycle:"m", dueMonth:1,  dueDay:12, lead:"0",  rent:1224,  fee:0    }
 ].map(u=>Object.assign({ wx:"", landlord:"", addr:"", wxid:"" }, u)),
 paid:{
@@ -219,12 +285,22 @@ paid:{
   u4:["2026-02","2026-05"],
   u5:["2026-05"],
   u6:["2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08"]
-}};
+},
+amt:{ u5:{ "2026-05":97534 } },
+fixes:{ hzc90000:1 }
+};
 
 /* ---------- 数据 ---------- */
 let FROM_SEED = false;                       // 这份是出厂数据，还没被人动过
 function load(){
-  try{ const d=JSON.parse(localStorage.getItem(KEY)); if(d&&d.units) return migrate(d); }catch(e){}
+  try{
+    const d=JSON.parse(localStorage.getItem(KEY));
+    if(d&&d.units){
+      const out=fixes(migrate(d));
+      if(out.changed) try{ localStorage.setItem(KEY, JSON.stringify(out.d)); }catch(e){}
+      return out.d;
+    }
+  }catch(e){}
   FROM_SEED = true;
   return migrate(JSON.parse(JSON.stringify(SEED)));
 }
@@ -243,6 +319,27 @@ function migrate(d){
     d.paid[u.id] = o;
   });
   return d;
+}
+
+/* 一次性的数据修正，每条只跑一次，跑过在 d.fixes 里记一笔。
+   会展城：2026-12 起每期租金 96000 → 90000（物业 1534 不变）。
+   只在名字对得上、租金还是 96000 的时候改；手机上已经手动改过的不碰。
+   以前（2026-11 那期之前）已经收过的期，先把当时的金额记下来，
+   这样「今年已收」不会因为降租把旧账也算少。 */
+function fixes(d){
+  d.fixes = d.fixes || {};
+  let changed = false;
+  if(!d.fixes.hzc90000){
+    const u=(d.units||[]).find(x=>x.name==="会展城");
+    if(u && +u.rent===96000){
+      const old=96000+(+u.fee||0);
+      d.amt=d.amt||{}; const a=d.amt[u.id]=d.amt[u.id]||{};
+      Object.keys((d.paid||{})[u.id]||{}).forEach(k=>{ if(k<"2026-11" && a[k]===undefined) a[k]=old; });
+      u.rent=90000;
+    }
+    d.fixes.hzc90000=1; changed=true;
+  }
+  return {d,changed};
 }
 /* 期号 → 那一期的该收日 */
 function payDateOfKey(u,k){
@@ -306,8 +403,16 @@ const paidKeys = id => Object.keys(paidMap(id));
 const isPaid   = (id,k) => paidMap(id)[k] !== undefined;
 const paidOn   = (id,k) => paidMap(id)[k] || "";       // 实收日期，"" = 没记
 function ymdLocal(d){ return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate()); }
-function markPaid(id,k,dateStr){ paidMap(id)[k] = dateStr || ""; save(); }
-function unmarkPaid(id,k){ delete paidMap(id)[k]; save(); }
+/* 第一次记收到时，把这一期的金额一起记下（以后改租金不影响旧账）；
+   已经收过、只是改实收日期的，不动金额。 */
+function markPaid(id,k,dateStr){
+  const u=DB.units.find(x=>x.id===id);
+  if(u && !isPaid(id,k)){
+    DB.amt=DB.amt||{}; (DB.amt[id]=DB.amt[id]||{})[k]=amountOf(u);
+  }
+  paidMap(id)[k] = dateStr || ""; save();
+}
+function unmarkPaid(id,k){ delete paidMap(id)[k]; if(DB.amt&&DB.amt[id]) delete DB.amt[id][k]; save(); }
 function togglePaid(id,k,dateStr){
   if(isPaid(id,k)) unmarkPaid(id,k); else markPaid(id,k,dateStr||ymdLocal(today()));
 }
@@ -364,25 +469,42 @@ function stateOf(u){
   return Object.assign(base,{ g:1, done:true, c:"gray", sub:"还有 "+nd+" 天" });
 }
 
+
 /* ---------- 汇总 ---------- */
 const yuan = v => "¥"+(+v||0).toLocaleString("zh-CN");
+/* 这一期实际记下的金额；老记录没记就按现在的租金算 */
+function amtOf(u,k){
+  const a=DB.amt && DB.amt[u.id];
+  return (a && a[k]!==undefined) ? +a[k] : amountOf(u);
+}
 function yearStats(){
   const y=new Date().getFullYear();
   let got=0,total=0;
   DB.units.forEach(u=>{
-    const a=amountOf(u);
-    total += a*PER_YEAR[u.cycle];
-    paidKeys(u.id).forEach(k=>{ if(k.slice(0,4)==String(y)) got+=a; });
+    /* 全年应收一期一期加：收过的按当时收的金额，没收的按现在的租金 */
+    yearPeriods(u,y).forEach(p=>{ const k=pkey(p.pay); total += isPaid(u.id,k) ? amtOf(u,k) : amountOf(u); });
+    paidKeys(u.id).forEach(k=>{ if(k.slice(0,4)==String(y)) got+=amtOf(u,k); });
   });
   return {got,total,pct: total?Math.round(got/total*100):0};
 }
 
 /* ---------- 视图 ---------- */
-let VIEW={n:"home"}, FILTER="all";
+let VIEW={n:"home"}, FILTER="all", JUST="";
 const esc = s => String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const go  = v => { VIEW=v; window.scrollTo(0,0); render(); };
-const CHECK='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
-const BELL='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+const WEEK = "日一二三四五六";
+const SEAL = '<span class="seal">已<br>收</span>';
+const ARROW_L = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>';
+const I_IMG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>';
+
+/* 收到一笔：记下来，盖章动画只给刚收的那一行 */
+function receive(id,k,dateStr){
+  markPaid(id,k,dateStr||ymdLocal(today()));
+  JUST=id+"|"+k; render(); setTimeout(()=>{ JUST=""; },700);
+}
+function toggleRow(id,k){
+  if(isPaid(id,k)){ unmarkPaid(id,k); render(); } else receive(id,k);
+}
 
 function render(){
   const el=document.getElementById("app");
@@ -392,53 +514,72 @@ function render(){
   if(VIEW.n==="set")    el.innerHTML=vSet();
 }
 
+function topBar(){
+  const t=today();
+  return `<div class="top"><span>${t.getMonth()+1} 月 ${t.getDate()} 日 · 星期${WEEK[t.getDay()]}</span>
+    <a class="swap" href="index.html">工资单 ›</a></div>`;
+}
+
 /* ---------- 首页 ---------- */
 function vHome(){
+  const t=today();
   if(!DB.units.length) return `
-    <div class="hero">
-      <div class="herotop"><span class="date">房租看板</span>
-        <a class="swap" href="index.html">工资单 ›</a></div>
-      <div class="lab">还没有门面</div>
-      <div class="big serif">¥0</div>
-      <div class="sub"><span>加进来之后，这里显示今年收了多少</span></div>
-    </div>
-    <button class="btn" onclick="go({n:'edit',id:null})">＋ 添加第一个门面</button>
-    <button class="btn off" onclick="go({n:'set'})">从链接导入</button>
-    <p class="foot"><a href="index.html">← 回工资单</a></p>`;
+    ${topBar()}
+    <div class="mast"><h1>房租看板</h1><span class="yr">${t.getFullYear()}</span></div>
+    <section class="focus calm">
+      <div class="eyebrow">还没有门面</div>
+      <div class="fmeta" style="margin-top:10px">加进来之后，这里会告诉你哪天该收哪一家</div>
+      <button class="btn" onclick="go({n:'edit',id:null})">添加第一个门面</button>
+      <button class="btn ghost" onclick="go({n:'set'})">从链接导入</button>
+    </section>`;
 
-  const t=today(), s=yearStats();
-  const rows=DB.units.map(u=>({u, st:stateOf(u)}))
-    .filter(r=>FILTER==="all"||r.u.cycle===FILTER);
+  const s=yearStats();
+  const all=DB.units.map(u=>({u, st:stateOf(u)}));
+  const rows=all.filter(r=>FILTER==="all"||r.u.cycle===FILTER);
 
-  const due =rows.filter(r=>r.st.g===0).sort((a,b)=>a.st.target.pay-b.st.target.pay);
-  const soon=rows.filter(r=>r.st.g===1).sort((a,b)=>a.st.target.pay-b.st.target.pay);
+  const byPay=(a,b)=>a.st.target.pay-b.st.target.pay;
+  const due =rows.filter(r=>r.st.g===0).sort(byPay);
+  const soon=rows.filter(r=>r.st.g===1).sort(byPay);
   const just=rows.filter(r=>r.st.g===2).sort((a,b)=>b.st.target.pay-a.st.target.pay);
 
-  const dueSum=due.reduce((n,r)=>n+r.st.amt,0);
-  const nx=rows.map(r=>r.st.target).sort((a,b)=>a.pay-b.pay)[0];
-  const nxU=nx?rows.find(r=>r.st.target===nx).u:null;
+  /* 主角永远按全部门面算，不跟着筛选走 */
+  const allDue=all.filter(r=>r.st.g===0).sort(byPay);
+  const nx=all.slice().sort(byPay)[0];
 
   const cnt=c=>DB.units.filter(u=>u.cycle===c).length;
-  const tab=(k,t2)=>`<div class="tab${FILTER===k?" on":""}" onclick="FILTER='${k}';render()">${t2}</div>`;
+  const tab=(k,t2)=>`<button class="tab${FILTER===k?" on":""}" onclick="FILTER='${k}';render()">${t2}</button>`;
+
+  let focus;
+  if(allDue.length){
+    const f=allDue[0], od=diff(f.st.target.pay,t);
+    focus=`
+    <section class="focus due">
+      <div class="eyebrow"><i></i>该收了${allDue.length>1?" · "+allDue.length+" 家":""}</div>
+      <div class="fname">${esc(f.u.name)}</div>
+      <div class="fmoney num">${yuan(f.st.amt)}</div>
+      <div class="fmeta"><b class="zhu">${od===0?"今天该收":"逾期 "+od+" 天"}</b>　${md(f.st.target.pay)}该收</div>
+      <button class="btn" onclick="receive('${f.u.id}','${f.st.key}')">收到了</button>
+      ${allDue.length>1?`<div class="fmore">还有 ${allDue.length-1} 家也该收了，在下面</div>`:""}
+    </section>`;
+  }else if(nx){
+    const nd=diff(t,nx.st.target.pay), close=nd<=7, p=nx.st.target.pay;
+    focus=`
+    <section class="focus ${close?"soon":"calm"}">
+      <div class="eyebrow">${close?"<i></i>快到了":"这几天没有要收的 · 下一笔"}</div>
+      <div class="fdate"><span class="num">${p.getMonth()+1}</span>月<span class="num">${p.getDate()}</span>日</div>
+      <div class="fmeta" style="margin-top:6px">${esc(nx.u.name)} · ${yuan(nx.st.amt)} · <b>还有 ${nd} 天</b></div>
+    </section>`;
+  }
 
   return `
-  <div class="hero">
-    <div class="herotop">
-      <span class="date">${t.getFullYear()} 年 · ${t.getMonth()+1} 月 ${t.getDate()} 日</span>
-      <a class="swap" href="index.html">工资单 ›</a>
-    </div>
-    <div class="lab">今年已收</div>
-    <div class="big serif">${yuan(s.got)}</div>
-    <div class="bar"><i style="width:${Math.min(100,s.pct)}%"></i></div>
-    <div class="sub">
-      <span>还差 ${yuan(s.total-s.got)} · 全年 ${yuan(s.total)}</span>
-      <span style="color:#8E857A">${s.pct}%</span>
-    </div>
-    <div class="nextrow">
-      <span>${due.length?"现在待收":"下一笔"}</span>
-      <b>${ due.length ? yuan(dueSum)+" · "+due.length+" 家"
-                       : (nx? md(nx.pay)+" · "+esc(nxU.name) : "—") }</b>
-    </div>
+  ${topBar()}
+  <div class="mast"><h1>房租看板</h1><span class="yr">${t.getFullYear()}</span></div>
+  ${focus}
+
+  <div class="year">
+    <div class="yl"><span class="k">今年已收</span><span class="v num">${yuan(s.got)}</span></div>
+    <div class="track"><i style="width:${Math.min(100,s.pct)}%"></i></div>
+    <div class="ys"><span>还差 ${yuan(Math.max(0,s.total-s.got))}</span><span>全年 ${yuan(s.total)} · ${s.pct}%</span></div>
   </div>
 
   <nav>
@@ -448,47 +589,49 @@ function vHome(){
     ${cnt("h")?tab("h","半年付 "+cnt("h")):""}
   </nav>
 
-  ${ due.length ? "" : (()=>{
-    const nd = nx ? diff(t,nx.pay) : 999, soon = nd<=7;
-    return `
-  <div class="calm${soon?" soon":""}">
-    <div class="ring">${soon?BELL:CHECK}</div>
-    <div>
-      <div class="t">${soon?"快到了":"这几天没有要收的"}</div>
-      <div class="s">${ nx ? md(nx.pay)+" · "+esc(nxU.name)+" · 还有 "+nd+" 天" : "—" }</div>
-    </div>
-  </div>`;})()}
-
-  ${group("该收了",due)}
+  ${group("该收了",due,"zhu")}
   ${group("还没到",soon)}
   ${group("本期已收",just)}
 
-  <button class="btn off" onclick="go({n:'edit',id:null})">＋ 添加门面</button>
-  <p class="foot">
-    点卡片看详情 · 点右边的圈标记收到<br>
-    <a href="#" onclick="go({n:'set'});return false">设置与备份</a> ·
-    <a href="index.html">回工资单</a>
-  </p>`;
+  <button class="btn ghost" style="margin-top:26px" onclick="go({n:'edit',id:null})">＋ 添加门面</button>
+  <p class="foot">点一行看详情 · 点右边的圈记「收到了」<br>
+    <a href="#" onclick="go({n:'set'});return false">设置与备份</a></p>`;
 }
 
-function group(title,list){
+function group(title,list,tone){
   if(!list.length) return "";
-  return `<div class="sec">${title} · ${list.length} 家</div>` +
-    list.map(({u,st})=>`
-    <div class="card${st.done?" done":""}" onclick="go({n:'detail',id:'${u.id}'})">
-      <div class="badge b-${st.c}"><span class="m">${st.bm}</span><span class="d">${st.bd}</span></div>
+  return `<div class="sec${tone?" "+tone:""}"><b>${title}</b>${list.length} 家</div>` +
+    list.map(({u,st})=>{
+      const cls = st.g===0?"r-due":st.g===1?"r-soon":"r-done";
+      const k   = st.done?st.lastKey:st.key;
+      /* 已收的行：左边写哪天收到的，下面写下次哪天；其余的行左边是该收日 */
+      let cm, cd, sub;
+      if(st.g===2){
+        const on=paidOn(u.id,st.lastKey), got=on ? new Date(on+"T00:00:00") : st.curPay;
+        cm=(got.getMonth()+1)+"月"; cd=got.getDate();
+        sub="已收 · 下次 "+(st.target.pay.getMonth()+1)+"/"+st.target.pay.getDate();
+      }else{
+        cm = u.cycle==="m" ? "每月" : (st.target.pay.getMonth()+1)+"月"; cd=st.bd;
+        sub = st.g===0 ? `<span class="zhu">${st.sub}</span>` : st.sub;
+      }
+      let tick;
+      if(st.g===1) tick=`<span class="tick-gap"></span>`;
+      else tick=`<button class="tick" aria-label="${st.done?"撤销已收":"标记收到"}"
+          onclick="event.stopPropagation();toggleRow('${u.id}','${k}')">${st.done?SEAL:'<span class="ring"></span>'}</button>`;
+      return `
+    <div class="row ${cls}${JUST===u.id+"|"+k?" fresh":""}" onclick="go({n:'detail',id:'${u.id}'})">
+      <div class="cal"><span class="cm">${cm}</span><span class="cd num">${cd}</span></div>
       <div class="mid">
         <div class="n">${esc(u.name)}</div>
-        <div class="s">${u.wx?esc(u.wx)+" · ":""}${st.sub}</div>
+        <div class="s">${u.wx?esc(u.wx)+" · ":""}${sub}</div>
       </div>
-      <div class="amt${st.done?" dim":(st.c==="red"?" red":"")}">${yuan(st.amt)}</div>
-      ${st.g===1?"":`<div class="tick${st.done?" on":""}"
-           onclick="event.stopPropagation();togglePaid('${u.id}','${st.done?st.lastKey:st.key}');render()">${CHECK}</div>`}
-    </div>`).join("");
+      <div class="amt">${yuan(st.amt)}</div>
+      ${tick}
+    </div>`;}).join("");
 }
 
 /* ---------- 详情 ---------- */
-/* 今年这个门面的所有收租日（半年付就 2 个，月付 12 个）+ 下一期 */
+/* 今年这个门面的所有收租日（半年付就 2 个，月付 12 个） */
 function yearPeriods(u, year){
   const step=STEP[u.cycle], out=[];
   for(let m=1;m<=12;m++){
@@ -503,8 +646,7 @@ function vDetail(u){
   if(!u) return (go({n:"home"}),"");
   const t=today(), st=stateOf(u);
 
-  /* 面板和按钮认准同一期：该收了就是本期，已收就看下一期。
-     以前面板写下一期、按钮却撤上一期，两个日期混在一个框里。 */
+  /* 面板和按钮认准同一期：该收了就是本期，已收就看下一期。 */
   const tg   = st.target;
   const key  = pkey(tg.pay);
   const done = isPaid(u.id, key);
@@ -512,9 +654,8 @@ function vDetail(u){
   const over = nd < 0;
   const cap  = st.g===0 ? "本期应收" : "下期应收";
   const chip = done ? "已收" : over ? "逾期 "+(-nd)+" 天" : nd===0 ? "今天该收" : "还有 "+nd+" 天";
-  const chipC= done ? "green" : over ? "red" : nd<=7 ? "gold" : "gray";
+  const chipC= done ? "song" : (over||nd===0) ? "zhu" : "gray";
 
-  /* 收租日程：季付一年四个日子，写死一个会让人以为日期变了 */
   const sched = u.cycle==="m"
     ? "每月 "+u.dueDay+" 号收"
     : "收租日 "+yearPeriods(u,t.getFullYear())
@@ -523,65 +664,66 @@ function vDetail(u){
   const info=[["房东姓名",u.landlord],["门面地址",u.addr],["房东微信号",u.wxid]].filter(r=>r[1]);
   const list=yearPeriods(u,t.getFullYear());
 
+  const kv=[["租金",yuan(u.rent)]];
+  if(+u.fee) kv.push(["代收物业",yuan(u.fee)]);
+  else if(u.feeSelf) kv.push(["物业费","租客自付"]);
+  kv.push(["该收日",md(tg.pay)]);
+  if(u.lead!=="0") kv.push(["到期日",md(tg.due)]);
+
   return `
-  <span class="back" onclick="go({n:'home'})">‹  返回</span>
-  <h1>${esc(u.name)}</h1>
+  <button class="back" onclick="go({n:'home'})">${ARROW_L}返回</button>
+  <h1 class="dname">${esc(u.name)}</h1>
   <div class="lede">${u.wx?esc(u.wx)+" · ":""}${CYCLE[u.cycle]}${
      u.lead!=="0" ? " · "+LEAD[u.lead]+"交" : ""}<br>${sched}</div>
 
-  <div class="panel">
-    <span class="chip c-${chipC}">${chip}</span>
-    <div class="cap">${cap}</div>
-    <div class="money serif">${yuan(st.amt)}</div>
-    <div class="brk">
-      租金 ${yuan(u.rent)}${ +u.fee ? " ＋ 代收物业 "+yuan(u.fee)
-                                    : (u.feeSelf ? "（物业费租客自付）" : "") }<br>
-      该收日 ${md(tg.pay)}${ u.lead!=="0" ? "　·　"+mdTight(tg.due)+"到期" : "" }
-      ${ +u.fee ? "<br><span style=\"color:var(--gold)\">其中物业 "+yuan(u.fee)+" 收到后要转交物业公司</span>" : "" }
-    </div>
+  ${ st.lastKey && st.curPay ? (()=>{
+      const on=paidOn(u.id,st.lastKey), got=on?new Date(on+"T00:00:00"):st.curPay;
+      return `<div class="last${JUST===u.id+"|"+st.lastKey?" fresh":""}">${SEAL}
+        <div><div>上一期 ${md(st.curPay)}那期</div><div class="lt">${md(got)}收到 · ${yuan(amtOf(u,st.lastKey))}</div></div></div>`;
+    })() : "" }
 
-    <div class="f" style="margin-top:16px">
+  <section class="bill">
+    <div class="bh"><span class="cap">${cap}</span><span class="tag t-${chipC}">${chip}</span></div>
+    <div class="money num">${yuan(st.amt)}</div>
+    ${done?`<span class="seal bigseal${JUST===u.id+"|"+key?" fresh":""}">已<br>收</span>`:""}
+    <dl class="kv">${kv.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+    ${ +u.fee ? `<div class="note">其中物业 ${yuan(u.fee)} 收到后要转交物业公司</div>` : "" }
+
+    <div class="f">
       <label>${done?"实际收款日期（可以改）":"实际收款日期"}</label>
       <input type="date" id="pd" value="${done ? (paidOn(u.id,key)||ymdLocal(tg.pay)) : ymdLocal(t)}"
              ${done?`onchange="markPaid('${u.id}','${key}',this.value);render()"`:""}>
-      <div class="tip">${done ? "租客实际是哪天给的" : "租客提前或晚几天给都行，改成实际那天再确认"}</div>
+      <div class="tip">${done ? "租客实际是哪天给的" : "租客提前或晚几天给都行，改成实际那天再点确认"}</div>
     </div>
 
     ${ done
-      ? `<button class="btn off" onclick="unmarkPaid('${u.id}','${key}');render()">撤销「已收」</button>`
-      : `<button class="btn" onclick="markPaid('${u.id}','${key}',document.getElementById('pd').value);render()">确认收到</button>` }
-    <button class="btn off" onclick="saveNotice('${u.id}')">出一张通知单发给他</button>
+      ? `<button class="btn ghost" onclick="unmarkPaid('${u.id}','${key}');render()">撤销「已收」</button>`
+      : `<button class="btn" onclick="receive('${u.id}','${key}',document.getElementById('pd').value)">确认收到</button>` }
+    <button class="btn line" onclick="saveNotice('${u.id}')">${I_IMG}出一张通知单发给他</button>
+  </section>
+
+  <div class="sub-h">收款信息${info.length?" · 点「复制」直接粘到微信":""}</div>
+  ${ info.length ? info.map(([k,v])=>`
+    <div class="info">
+      <div style="flex:1;min-width:0"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>
+      <button class="cp" onclick="copy(this,${JSON.stringify(v).replace(/"/g,"&quot;")})">复制</button>
+    </div>`).join("")
+    : `<div class="empty">还没填房东姓名、地址和微信号。
+        <a href="#" onclick="go({n:'edit',id:'${u.id}'});return false">去填</a></div>` }
+
+  <div class="sub-h">${t.getFullYear()} 年收租 · 点一格可以补记</div>
+  <div class="hist">
+    ${list.map(p=>{
+      const k=pkey(p.pay), ok=isPaid(u.id,k), on=paidOn(u.id,k);
+      const missed=!ok && p.pay<t;
+      return `<button onclick="toggleRow('${u.id}','${k}')" aria-label="${(p.pay.getMonth()+1)}月${p.pay.getDate()}日">
+      <div class="hm">${(p.pay.getMonth()+1)}/${p.pay.getDate()}</div>
+      <div class="hd">${ok?SEAL:missed?'<span class="miss">漏</span>':'<span class="ring"></span>'}</div>
+      <div class="hn${missed?" zhu":""}">${ok ? (on ? on.slice(5).replace("-","/")+" 收" : "已收") : missed ? "没记" : ""}</div>
+    </button>`;}).join("")}
   </div>
 
-  ${ info.length ? `
-  <div class="sec">收款信息 · 点「复制」直接粘到微信</div>
-  <div class="panel" style="padding:2px 20px">
-    ${info.map(([k,v])=>`
-      <div class="row">
-        <div style="flex:1;min-width:0"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>
-        <button class="cp" onclick="copy(this,${JSON.stringify(v).replace(/"/g,"&quot;")})">复制</button>
-      </div>`).join("")}
-  </div>` : `
-  <div class="sec">收款信息</div>
-  <div class="panel"><div class="brk">还没填房东姓名、地址和微信号。
-    <a href="#" style="color:var(--gold)" onclick="go({n:'edit',id:'${u.id}'});return false">去填</a></div>
-  </div>`}
-
-  <div class="sec">${t.getFullYear()} 年收租 · 点圆圈可以补记</div>
-  <div class="panel">
-    <div class="hist">
-      ${list.map(p=>{
-        const k=pkey(p.pay), ok=isPaid(u.id,k), on=paidOn(u.id,k);
-        const missed=!ok && p.pay<t;                 // 该收的日子过了又没记 = 漏收
-        return `<div onclick="togglePaid('${u.id}','${k}');render()">
-        <div class="hm">${(p.pay.getMonth()+1)}/${p.pay.getDate()}</div>
-        <div class="hd${ok?" on":missed?" miss":""}">${ok?CHECK:missed?"!":"—"}</div>
-        <div class="hn">${ok ? (on ? on.slice(5).replace("-","/") : "已收") : missed ? "漏收" : ""}</div>
-      </div>`;}).join("")}
-    </div>
-  </div>
-
-  <button class="btn off" onclick="go({n:'edit',id:'${u.id}'})">修改这个门面</button>`;
+  <button class="btn ghost" style="margin-top:22px" onclick="go({n:'edit',id:'${u.id}'})">修改这个门面</button>`;
 }
 
 /* ---------- 编辑 ---------- */
@@ -592,11 +734,11 @@ function vEdit(u){
   const months=[...Array(12)].map((_,i)=>opt(i+1,(i+1)+" 月",n.dueMonth)).join("");
   const days  =[...Array(31)].map((_,i)=>opt(i+1,(i+1)+" 号",n.dueDay)).join("");
   return `
-  <span class="back" onclick="go(${u?`{n:'detail',id:'${u.id}'}`:"{n:'home'}"})">‹  返回</span>
-  <h1>${u?"修改门面":"新门面"}</h1>
-  <div class="lede">填「到期日」和「提前多久」，该哪天收程序自己算</div>
+  <button class="back" onclick="go(${u?`{n:'detail',id:'${u.id}'}`:"{n:'home'}"})">${ARROW_L}返回</button>
+  <h1 class="dname">${u?"修改门面":"新门面"}</h1>
+  <div class="lede">填「到期日」和「提前多久」，哪天该收程序自己算</div>
 
-  <div class="f"><label>门面名称</label>
+  <div class="f" style="margin-top:10px"><label>门面名称</label>
     <input id="f-name" value="${esc(n.name)}" placeholder="比如 街口那间"></div>
   <div class="f"><label>租客微信名（在微信里搜的那个名字）</label>
     <input id="f-wx" value="${esc(n.wx)}" placeholder="可以先空着"></div>
@@ -622,8 +764,7 @@ function vEdit(u){
       ${opt("0","不提前 — 到期当天交",n.lead)}
       ${opt("1m","提前一个月",n.lead)}
       ${opt("7d","提前一周",n.lead)}
-    </select>
-    <div class="tip" id="leadtip"></div></div>
+    </select></div>
 
   <div class="two">
     <div class="f"><label>每期租金（元）</label>
@@ -633,13 +774,13 @@ function vEdit(u){
       <div class="tip">租客自付就填 0</div></div>
   </div>
 
-  <div class="sec">收款信息（详情页里可以一键复制）</div>
+  <div class="sub-h">收款信息（详情页里可以一键复制）</div>
   <div class="f"><label>房东姓名</label><input id="f-landlord" value="${esc(n.landlord)}"></div>
   <div class="f"><label>门面地址</label><input id="f-addr" value="${esc(n.addr)}"></div>
   <div class="f"><label>房东微信号</label><input id="f-wxid" value="${esc(n.wxid)}"></div>
 
-  <button class="btn" onclick="saveUnit('${u?u.id:""}')">保 存</button>
-  ${u?`<button class="btn off" style="color:var(--red)" onclick="delUnit('${u.id}')">删除这个门面</button>`:""}`;
+  <button class="btn" style="margin-top:26px" onclick="saveUnit('${u?u.id:""}')">保 存</button>
+  ${u?`<button class="btn danger" onclick="delUnit('${u.id}')">删除这个门面</button>`:""}`;
 }
 
 function saveUnit(id){
@@ -647,14 +788,20 @@ function saveUnit(id){
   const name=g("name");
   if(!name){ alert("门面名称不能空"); return; }
   const cycle=g("cycle");
-  const o={
+  const prev=DB.units.find(u=>u.id===id);
+  const o=Object.assign({}, prev||{}, {
     id: id || ("u"+Date.now().toString(36)),
     name, wx:g("wx"), cycle,
     dueMonth: cycle==="m" ? 1 : +g("dm"),
     dueDay: +g("dd"), lead:g("lead"),
     rent:+g("rent")||0, fee:+g("fee")||0,
     landlord:g("landlord"), addr:g("addr"), wxid:g("wxid")
-  };
+  });
+  /* 改了金额：以前收过的期先按旧金额记下来，今年已收不跟着变 */
+  if(prev && amountOf(prev)!==amountOf(o)){
+    DB.amt=DB.amt||{}; const a=DB.amt[o.id]=DB.amt[o.id]||{};
+    paidKeys(o.id).forEach(k=>{ if(a[k]===undefined) a[k]=amountOf(prev); });
+  }
   const i=DB.units.findIndex(u=>u.id===id);
   if(i>=0) DB.units[i]=o; else DB.units.push(o);
   save(); go({n:"detail",id:o.id});
@@ -662,6 +809,7 @@ function saveUnit(id){
 function delUnit(id){
   if(!confirm("删掉这个门面？收租记录也会一起删掉。")) return;
   DB.units=DB.units.filter(u=>u.id!==id); delete DB.paid[id];
+  if(DB.amt) delete DB.amt[id];
   save(); go({n:"home"});
 }
 
@@ -674,50 +822,47 @@ function shareLink(){
 }
 function vSet(){
   return `
-  <span class="back" onclick="go({n:'home'})">‹  返回</span>
-  <h1>设置与备份</h1>
+  <button class="back" onclick="go({n:'home'})">${ARROW_L}返回</button>
+  <h1 class="dname">设置与备份</h1>
   <div class="lede">数据只存在这台手机里，没有服务器。换手机要靠下面的链接搬过去。</div>
 
-  <div class="sec">搬到另一台手机</div>
-  <div class="panel">
-    <div class="brk">生成一条带数据的链接，用微信发过去，对方点开就存进他的手机。</div>
+  <div class="sub-h">搬到另一台手机</div>
+  <div class="block">
+    <p class="para">生成一条带数据的链接，用微信发过去，对方点开就存进他的手机。</p>
     <button class="btn" onclick="mkLink()">生成链接</button>
-    <textarea id="lk" readonly style="margin-top:12px;display:none"></textarea>
-    <button class="btn off" id="lkcp" style="display:none"
+    <textarea id="lk" readonly style="display:none"></textarea>
+    <button class="btn line" id="lkcp" style="display:none"
       onclick="copy(this,document.getElementById('lk').value)">复制链接</button>
   </div>
 
-  <div class="sec">备份 / 恢复</div>
-  <div class="panel">
-    <div class="brk">把下面这段存到微信收藏，哪天数据没了粘回来就能恢复。</div>
+  <div class="sub-h">备份 / 恢复</div>
+  <div class="block">
+    <p class="para">把下面这段存到微信收藏，哪天数据没了粘回来就能恢复。</p>
     <textarea id="js">${esc(JSON.stringify(DB))}</textarea>
-    <button class="btn off" onclick="copy(this,document.getElementById('js').value)">复制备份</button>
-    <button class="btn off" onclick="restore()">用上面这段恢复</button>
+    <button class="btn line" onclick="copy(this,document.getElementById('js').value)">复制备份</button>
+    <button class="btn ghost" onclick="restore()">用上面这段恢复</button>
   </div>
 
-  <div class="panel">
-    <button class="btn off" style="color:var(--red)" onclick="wipe()">清空全部数据</button>
-  </div>
-  <p class="foot"><a href="index.html">← 回工资单</a></p>`;
+  <button class="btn danger" style="margin-top:26px" onclick="wipe()">清空全部数据</button>
+  <p class="foot"><a href="index.html">回工资单</a></p>`;
 }
 function mkLink(){
   const ta=document.getElementById("lk");
   ta.value=shareLink(); ta.style.display="block";
-  document.getElementById("lkcp").style.display="block";
+  document.getElementById("lkcp").style.display="flex";
 }
 function restore(){
   try{
     const d=JSON.parse(document.getElementById("js").value);
     if(!d.units) throw 0;
     if(!confirm("用这段数据覆盖现在的记录？")) return;
-    DB=d; save(); go({n:"home"});
+    DB=fixes(migrate(d)).d; save(); go({n:"home"});
   }catch(e){ alert("这段数据读不出来"); }
 }
 function wipe(){
   if(!confirm("清空全部门面和收租记录？删了找不回来。")) return;
-  localStorage.removeItem(KEY); DB=blank(); go({n:"home"});
+  localStorage.removeItem(KEY); DB={v:1,units:[],paid:{},amt:{},fixes:{hzc90000:1}}; go({n:"home"});
 }
-
 
 /* ==================================================================
    出图：给租客的租金通知单 / 收据
@@ -880,6 +1025,7 @@ function copy(btn,text){
   else fb();
 }
 
+
 /* ---------- 从链接导入 ---------- */
 (function(){
   const m=location.hash.match(/^#d=(.+)$/);
@@ -891,13 +1037,12 @@ function copy(btn,text){
     if(!d.units) throw 0;
   }catch(e){ done(); alert("链接里的数据读不出来"); return; }
 
-  /* 手机上本来就是空的就直接装，不弹框问。
-     第一次打开时问「会覆盖现有记录」既吓人又没意义，点错一下链接就白点了。 */
+  /* 手机上本来就是空的就直接装，不弹框问。 */
   if(!FROM_SEED && DB.units.length &&
      !confirm("导入 "+d.units.length+" 个门面？\n会覆盖这台手机上现在的 "+DB.units.length+" 个。")){
     done(); return;
   }
-  DB=d; save(); done();
+  DB=fixes(migrate(d)).d; save(); done();
 })();
 
 render();
