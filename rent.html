@@ -269,13 +269,13 @@ const LEAD     = { "0":"", "1m":"提前一个月", "7d":"提前一周" };
    之后任何一次打勾都会把整份数据存进本机，出厂数据不再介入。
 
    amt 记的是「那一期实际收了多少」。租金会变（会展城 2026-12 从 96000
-   降到 90000），不记的话改了租金，今年已收会把以前收的也按新价重算。 */
+   降到每期 90000 整），不记的话改了租金，今年已收会把以前收的也按新价重算。 */
 const SEED = { v:1, units:[
   { id:"u1", name:"金融中心",   cycle:"q", dueMonth:11, dueDay:1,  lead:"1m", rent:21000, fee:546  },
   { id:"u2", name:"未来方舟",   cycle:"q", dueMonth:9,  dueDay:2,  lead:"1m", rent:25000, fee:840  },
   { id:"u3", name:"中天写字楼", cycle:"h", dueMonth:11, dueDay:1,  lead:"1m", rent:24000, fee:0, feeSelf:1 },
   { id:"u4", name:"碧桂园",     cycle:"q", dueMonth:9,  dueDay:6,  lead:"7d", rent:24789, fee:0, feeSelf:1 },
-  { id:"u5", name:"会展城",     cycle:"h", dueMonth:12, dueDay:1,  lead:"1m", rent:90000, fee:1534 },
+  { id:"u5", name:"会展城",     cycle:"h", dueMonth:12, dueDay:1,  lead:"1m", rent:90000, fee:0    },
   { id:"u6", name:"紫林",       cycle:"m", dueMonth:1,  dueDay:12, lead:"0",  rent:1224,  fee:0    }
 ].map(u=>Object.assign({ wx:"", landlord:"", addr:"", wxid:"" }, u)),
 paid:{
@@ -287,7 +287,7 @@ paid:{
   u6:["2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08"]
 },
 amt:{ u5:{ "2026-05":97534 } },
-fixes:{ hzc90000:1 }
+fixes:{ hzc90000:1, hzc90000b:1 }
 };
 
 /* ---------- 数据 ---------- */
@@ -322,7 +322,7 @@ function migrate(d){
 }
 
 /* 一次性的数据修正，每条只跑一次，跑过在 d.fixes 里记一笔。
-   会展城：2026-12 起每期租金 96000 → 90000（物业 1534 不变）。
+   会展城：2026-12 起每期租金 96000 → 90000（下面第二条又把物业清成 0）。
    只在名字对得上、租金还是 96000 的时候改；手机上已经手动改过的不碰。
    以前（2026-11 那期之前）已经收过的期，先把当时的金额记下来，
    这样「今年已收」不会因为降租把旧账也算少。 */
@@ -338,6 +338,21 @@ function fixes(d){
       u.rent=90000;
     }
     d.fixes.hzc90000=1; changed=true;
+  }
+  /* 会展城第二次修正：九万是每期一共收 90000 整，不再另加物业 1534。
+     上一条把它做成了 90000+1534=91534，这里把物业清成 0。
+     11 月那期如果已经按 91534 记过，也改回 90000。 */
+  if(!d.fixes.hzc90000b){
+    const u=(d.units||[]).find(x=>x.name==="会展城");
+    if(u && +u.rent===90000 && +u.fee===1534){
+      const a=(d.amt=d.amt||{})[u.id]=(d.amt[u.id]||{});
+      Object.keys((d.paid||{})[u.id]||{}).forEach(k=>{
+        if(k<"2026-11" && a[k]===undefined) a[k]=97534;
+        if(k>="2026-11" && a[k]===91534) a[k]=90000;
+      });
+      u.fee=0;
+    }
+    d.fixes.hzc90000b=1; changed=true;
   }
   return {d,changed};
 }
@@ -861,7 +876,7 @@ function restore(){
 }
 function wipe(){
   if(!confirm("清空全部门面和收租记录？删了找不回来。")) return;
-  localStorage.removeItem(KEY); DB={v:1,units:[],paid:{},amt:{},fixes:{hzc90000:1}}; go({n:"home"});
+  localStorage.removeItem(KEY); DB={v:1,units:[],paid:{},amt:{},fixes:{hzc90000:1,hzc90000b:1}}; go({n:"home"});
 }
 
 /* ==================================================================
